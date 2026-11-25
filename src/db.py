@@ -1,0 +1,27 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.declarative import declarative_base
+
+
+from core.config import settings
+
+engine = create_engine(
+    settings.DATABASE_URL,
+)
+
+local_session = sessionmaker(autoflush=False, bind=engine)
+
+base = declarative_base()
+
+def get_database():
+    db = local_session()
+
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def create_tables():
+    base.metadata.create_all(bind=engine)
+
